@@ -328,19 +328,71 @@ function renderTriagem() {
 }
 
 function rotuloLocal(o) {
-    return [o.category_details?.name ? (o.category_details.name + (o.subcategory_details ? ' › ' + o.subcategory_details.name : '')) : 'Sem setor',
-            o.city ? `${o.city}${o.state ? '/' + o.state : ''}` : ''].filter(Boolean).join(' · ');
+    return o.city ? `${o.city}${o.state ? '/' + o.state : ''}` : '';
+}
+
+const DEPARTAMENTOS_VISUAIS = {
+    'saneamento basico': { cor:'#38bdf8', icone:'M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11Z' },
+    'iluminacao publica': { cor:'#facc15', icone:'M9 18h6m-5 3h4M8 13a6 6 0 1 1 8 0c-1 1-1 2-1 3H9c0-1 0-2-1-3ZM12 1v2M3 5l2 2m14 0 2-2' },
+    'vias e pavimentacao': { cor:'#fb923c', icone:'M7 3 3 21m14-18 4 18M12 4v4m0 4v3m0 4v2' },
+    'transito e sinalizacao': { cor:'#f87171', icone:'M9 3h6v15H9zM12 18v3m-3 0h6M12 6h.01M12 10h.01M12 14h.01M6 5l3 2m9-2-3 2' },
+    'drenagem e alagamentos': { cor:'#22d3ee', icone:'M3 8q3-3 6 0t6 0t6 0M3 14q3-3 6 0t6 0t6 0M3 20q3-3 6 0t6 0t6 0' },
+    'limpeza urbana e residuos': { cor:'#a3e635', icone:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7' },
+    'areas verdes e arborizacao': { cor:'#4ade80', icone:'M12 3 5 11h3l-4 6h7v4h2v-4h7l-4-6h3L12 3Z' },
+    'defesa civil e riscos': { cor:'#fb7185', icone:'M12 3 2 21h20L12 3ZM12 9v5m0 3v1' },
+    'transporte publico': { cor:'#a78bfa', icone:'M6 3h12v15H6V3ZM6 10h12M9 3v7M6 18v3m12-3v3M9 14h.01M15 14h.01' },
+    'espacos publicos e equipamentos': { cor:'#f472b6', icone:'M4 10h16v5H4zM6 15v6m12-6v6M6 10V5h12v5M2 15h20' },
+    'meio ambiente e saude publica': { cor:'#2dd4bf', icone:'M20 3C8 3 3 9 5 16c7 4 15-1 15-13ZM5 20l10-10' },
+    'outros': { cor:'#94a3b8', icone:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
+};
+
+function departamentoTriagem(o, categoriaId = o.category) {
+    const categoria = allCats.find(c => String(c.id) === String(categoriaId))
+        || (categoriaId && String(categoriaId) === String(o.category) ? o.category_details : null);
+    const chave = (categoria?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const visual = DEPARTAMENTOS_VISUAIS[chave] || DEPARTAMENTOS_VISUAIS.outros;
+    return { categoria, ...visual };
+}
+
+function indicacaoDepartamento(o, categoriaId = o.category) {
+    const { categoria, icone } = departamentoTriagem(o, categoriaId);
+    const alterado = categoria && String(categoria.id) !== String(o.category);
+    const detalhe = !categoria ? 'Selecione o setor responsável antes de aprovar.'
+        : alterado ? 'Encaminhamento selecionado para aprovação.'
+        : o.subcategory_details?.name || 'Identificado automaticamente pela categoria.';
+    return `<span class="tri-departamento-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icone}"/></svg>
+        </span><div class="tri-departamento-texto">
+            <span class="tri-departamento-label">Departamento responsável</span>
+            <strong>${esc(categoria?.name || 'Departamento a definir')}</strong>
+            <span class="tri-departamento-detalhe">${esc(detalhe)}</span>
+        </div>`;
+}
+
+function atualizarDepartamentoTriagem(id) {
+    const o = triOcc.find(occ => occ.id === id);
+    const categoriaId = document.getElementById(`tri-setor-${id}`).value;
+    const { cor } = departamentoTriagem(o, categoriaId);
+    document.getElementById(`tri-card-${id}`).style.setProperty('--departamento-cor', cor);
+    document.getElementById(`tri-departamento-${id}`).innerHTML = indicacaoDepartamento(o, categoriaId);
+}
+
+function rotuloUrgencia(o) {
+    const cores = { critica:'red', alta:'red', media:'yellow', baixa:'green' };
+    if (!o.urgency_level || (!o.urgency_score && !o.urgency_reason)) return '';
+    return `<span class="badge badge-${cores[o.urgency_level] || 'gray'}" title="${esc(o.urgency_reason || 'Classificação de urgência')}">Urgência: ${esc(URGENCY_LABEL[o.urgency_level] || o.urgency_level)}</span>`;
 }
 
 function cardNova(o) {
-    const urg = o.urgency_level && o.urgency_level !== 'baixa'
-        ? `<span class="badge badge-red" title="Classificação da IA">IA: ${esc(URGENCY_LABEL[o.urgency_level] || o.urgency_level)}</span>` : '';
-    return `<article class="tri-card" id="tri-card-${o.id}">
+    const urg = rotuloUrgencia(o);
+    return `<article class="tri-card tri-card-departamento" id="tri-card-${o.id}" style="--departamento-cor:${departamentoTriagem(o).cor}">
         <div class="tri-top">
             <div class="tri-title" onclick="openOccDetail(${o.id})">#${o.id} · ${esc(o.title)}</div>${urg}
         </div>
         <div class="tri-meta"><span>${esc(rotuloLocal(o))}</span><span>${fmt(o.created_at)}</span><span>${o.validation_count || 0} validações</span></div>
         ${o.description ? `<div class="tri-desc">${esc(o.description)}</div>` : ''}
+        ${o.triagem_obs?.startsWith('Sugestão de triagem') ? `<div class="tri-ai-summary"><strong>Resumo para revisão do gestor</strong><span>${esc(o.triagem_obs)}</span></div>` : ''}
+        <div class="tri-departamento" id="tri-departamento-${o.id}" aria-live="polite">${indicacaoDepartamento(o)}</div>
         <div class="tri-form">
             <div><label>Importância *</label>
                 <select id="tri-imp-${o.id}">
@@ -354,12 +406,19 @@ function cardNova(o) {
                     <input type="date" id="tri-dia-${o.id}" value="${o.prazo_definido ? o.prazo_definido.slice(0, 10) : ''}">
                     <input type="time" id="tri-hora-${o.id}" value="${o.prazo_definido ? o.prazo_definido.slice(11, 16) : ''}" title="Horário limite (opcional)" style="max-width:96px">
                 </div></div>
+            <div class="full"><label>Urgência</label>
+                <select id="tri-urg-${o.id}">
+                    ${Object.entries(URGENCY_LABEL).map(([k,v]) => `<option value="${k}" ${o.urgency_level === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select></div>
             <div class="full"><label>Departamento / setor responsável</label>
-                <select id="tri-setor-${o.id}">${opcoesSetores(o.category)}</select></div>
+                <select id="tri-setor-${o.id}" onchange="atualizarDepartamentoTriagem(${o.id})">
+                    <option value="" ${!o.category ? 'selected' : ''}>Selecione o departamento...</option>
+                    ${opcoesSetores(o.category)}</select></div>
         </div>
         <div class="tri-actions">
             <button class="btn btn-ghost btn-sm" onclick="rejeitarTriagem(${o.id})">Rejeitar</button>
-            <button class="btn btn-primary btn-sm" onclick="aprovarTriagem(${o.id})">Aprovar triagem</button>
+            <button class="btn btn-ghost btn-sm" onclick="preencherTriagemIA(${o.id}, this)">Preencher com IA</button>
+            <button class="btn btn-ghost btn-sm" onclick="aprovarTriagem(${o.id})">Aprovar triagem</button>
         </div>
     </article>`;
 }
@@ -367,12 +426,14 @@ function cardNova(o) {
 function cardTriada(o) {
     const rejeitada = o.triagem === 'rejeitada';
     const quem = o.triagem_por_nome ? ` por @${esc(o.triagem_por_nome)}` : '';
-    return `<article class="tri-card ${rejeitada ? 'rejeitada' : ''}">
+    return `<article class="tri-card tri-card-departamento ${rejeitada ? 'rejeitada' : ''}" style="--departamento-cor:${departamentoTriagem(o).cor}">
         <div class="tri-top">
             <div class="tri-title" onclick="openOccDetail(${o.id})">#${o.id} · ${esc(o.title)}</div>
             ${rejeitada ? '<span class="badge badge-red">Rejeitada</span>' : impBadge(o.importance_color)}
         </div>
         <div class="tri-meta"><span>${esc(rotuloLocal(o))}</span>${statusBadge(o.status)}${rejeitada ? '' : slaBadge(o)}</div>
+        <div class="tri-departamento">${indicacaoDepartamento(o)}</div>
+        ${rotuloUrgencia(o)}
         ${!rejeitada && o.equipe_responsavel_nome ? `<div class="tri-meta"><span>Equipe: @${esc(o.equipe_responsavel_nome)}</span></div>` : ''}
         ${rejeitada && o.triagem_obs ? `<div class="tri-motivo">Motivo: ${esc(o.triagem_obs)}</div>` : ''}
         ${o.triagem_em ? `<div class="tri-meta"><span>${rejeitada ? 'Rejeitada' : 'Triada'} em ${fmtDateTime(o.triagem_em)}${quem}</span></div>` : ''}
@@ -390,11 +451,60 @@ function mensagemDeErro(d) {
     return Object.entries(d).map(([k, m]) => `${nomes[k] || k}: ${[].concat(m).join(' ')}`).join(' · ');
 }
 
+async function preencherTriagemIA(id, botao) {
+    botao.disabled = true;
+    botao.textContent = 'Analisando urgência…';
+    try {
+        const r = await api(`/api/v1/occurrences/${id}/sugestao-triagem/`, { method:'POST', body:'{}' });
+        if (!r) return;
+        const dados = await r.json();
+        if (!r.ok) { toast(mensagemDeErro(dados), 'error'); return; }
+        toast('Sugestão preenchida. Revise os campos e aprove manualmente.', 'success');
+        await loadTriagem();
+    } catch { toast('Erro ao preencher a sugestão de triagem.', 'error'); }
+    finally { botao.disabled = false; botao.textContent = 'Preencher com IA'; }
+}
+
+async function preencherPendentesComIA() {
+    const botao = document.getElementById('tri-ai-pendentes');
+    const pendentes = triOcc.filter(o => o.triagem === 'nova' && o.status === 'open' && !o.is_duplicate);
+    if (!pendentes.length) { toast('Não há ocorrências novas para preencher.', 'info'); return; }
+    botao.disabled = true;
+    let preenchidas = 0;
+    try {
+        for (const [i, o] of pendentes.entries()) {
+            botao.textContent = `Analisando ${i + 1} de ${pendentes.length}…`;
+            const r = await api(`/api/v1/occurrences/${o.id}/sugestao-triagem/`, { method:'POST', body:'{}' });
+            if (!r) break;
+            if (r.ok) preenchidas++;
+        }
+        await loadTriagem();
+        toast(`${preenchidas} de ${pendentes.length} sugestões preenchidas. A aprovação continua manual.`, preenchidas === pendentes.length ? 'success' : 'info');
+    } catch {
+        await loadTriagem();
+        toast('Processamento interrompido. As sugestões concluídas foram salvas.', 'error');
+    } finally {
+        botao.disabled = false;
+        botao.textContent = 'Preencher pendentes com IA';
+    }
+}
+
 async function aprovarTriagem(id) {
     const v = nome => document.getElementById(`${nome}-${id}`).value;
     const dia = v('tri-dia'), hora = v('tri-hora');
-    const corpo = { acao: 'aprovar', importance_color: v('tri-imp') || undefined, category: Number(v('tri-setor')) || undefined };
-    if (dia) corpo.prazo_definido = hora ? `${dia}T${hora}` : dia;
+    const setor = v('tri-setor');
+    if (!setor) {
+        toast('Selecione o departamento responsável antes de aprovar.', 'error');
+        document.getElementById(`tri-setor-${id}`).focus();
+        return;
+    }
+    const importancia = v('tri-imp');
+    if (!importancia || !dia) {
+        toast('Preencha a importância e o prazo antes de aprovar.', 'error');
+        return;
+    }
+    const corpo = { acao:'aprovar', importance_color:importancia, category:Number(setor),
+                    urgency_level:v('tri-urg'), prazo_definido:hora ? `${dia}T${hora}` : dia };
     await enviarTriagem(id, corpo, 'Triagem aprovada');
 }
 
@@ -507,6 +617,9 @@ async function openOccModal(id) {
         : (occ.sla_deadline
             ? `Sem prazo definido pelo admin; hoje o limite vem do tempo estimado (${fmtDateTime(occ.sla_deadline)}). Escolha data e horário para substituí-lo.`
             : 'Sem prazo definido. Escolha a data e, se quiser, o horário.');
+    if (occ.triagem === 'triada' && ['open','in_progress'].includes(occ.status)) {
+        document.getElementById('edit-occ-deadline-hint').textContent += ' Limpar a importância ou o prazo devolve a ocorrência para Novos e remove as designações.';
+    }
     openModal('occ-modal');
 }
 

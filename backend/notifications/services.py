@@ -72,7 +72,10 @@ def gestores_da_area(occ) -> list:
 def _responsaveis(occ) -> list:
     """Quem responde pela ocorrência: gestores da área + gestor e equipe designados."""
     pessoas = list(gestores_da_area(occ))
-    pessoas += [u for u in (occ.gestor_responsavel, occ.equipe_responsavel) if u]
+    pessoas += [u for u in (occ.gestor_responsavel, occ.equipe_responsavel)
+                if u and u.is_active and u.setor_id == occ.category_id
+                and chave_cidade(u.cidade) == occ.city_key
+                and (u.uf or '').strip().upper() == occ.state]
     return pessoas
 
 

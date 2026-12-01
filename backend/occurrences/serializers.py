@@ -152,6 +152,7 @@ class TriagemSerializer(serializers.Serializer):
     prazo_definido = PrazoDateTimeField(required=False)
     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), required=False)
     subcategory = serializers.PrimaryKeyRelatedField(queryset=Subcategory.objects.all(), required=False, allow_null=True)
+    urgency_level = serializers.ChoiceField(choices=Occurrence.URGENCY_CHOICES, required=False)
     observacao = serializers.CharField(required=False, allow_blank=True, max_length=500)
 
     def validate(self, attrs):
@@ -167,8 +168,11 @@ class TriagemSerializer(serializers.Serializer):
         prazo = attrs.get('prazo_definido') or occ.prazo_definido
         if not prazo:
             erros['prazo_definido'] = 'Defina o prazo para resolver.'
-        elif 'prazo_definido' in attrs and prazo <= timezone.now():
+        elif prazo <= timezone.now():
             erros['prazo_definido'] = 'O prazo precisa estar no futuro.'
+        categoria = attrs.get('category') or occ.category
+        if not categoria or not categoria.is_active:
+            erros['category'] = 'Selecione um departamento ativo.'
         if erros:
             raise serializers.ValidationError(erros)
 

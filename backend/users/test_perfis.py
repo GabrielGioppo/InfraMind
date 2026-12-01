@@ -45,17 +45,17 @@ class VisibilidadeDeGestorEEquipeTests(PerfisBase):
     def test_equipe_tecnica_segue_a_mesma_regra_sem_acento_nem_caixa(self):
         self.assertEqual(self.titulos(self.equipe), ['Poste Sorocaba'])
 
-    def test_gestor_sem_setor_ou_cidade_ve_so_o_que_registrou(self):
+    def test_gestor_sem_setor_ou_cidade_nao_tem_fila(self):
         sem_setor = _user('semsetor', user_type='gestor', cidade='Sorocaba', uf='SP')
         sem_cidade = _user('semcidade', user_type='gestor', setor=self.iluminacao)
         propria = Occurrence.objects.create(title='Minha', user=sem_setor)
-        self.assertEqual(self.titulos(sem_setor), ['Minha'])
+        self.assertEqual(self.titulos(sem_setor), [])
         self.assertEqual(self.titulos(sem_cidade), [])
         self.assertTrue(propria.pk)
 
-    def test_gestor_ve_a_propria_ocorrencia_mesmo_de_outro_setor(self):
+    def test_autoria_nao_libera_gestao_de_outro_setor(self):
         Occurrence.objects.create(title='Dele', user=self.gestor, category=self.saneamento, city='Sorocaba', state='SP')
-        self.assertIn('Dele', self.titulos(self.gestor))
+        self.assertNotIn('Dele', self.titulos(self.gestor))
 
     def test_cidadao_continua_vendo_a_cidade_toda_e_admin_tudo(self):
         self.assertEqual(len(self.titulos(self.cidadao)), 4)

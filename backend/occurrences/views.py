@@ -1,4 +1,5 @@
 import math
+import logging
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.decorators import api_view, permission_classes
@@ -9,6 +10,7 @@ from django.db.models import Case, When, IntegerField
 from rest_framework.views import APIView
 from django.utils import timezone
 
+from occurrences.triage_suggestions import preencher_sugestao
 from occurrences.models import Occurrence
 from occurrences.serializers import (
     OccurrenceSerializer, OccurrenceAdminSerializer, OccurrenceEquipeSerializer, TriagemSerializer,
@@ -242,7 +244,7 @@ class OccurrenceCreateListView(generics.ListCreateAPIView):
                 print(f"Erro ao salvar imagem principal: {e}")
 
         register_log(request, 'create', 'Occurrence', occ.id, {'title': occ.title})
-        _avisar_gestores_nova(occ)
+        _processar_nova_ocorrencia(occ)
         res_data = self.get_serializer(occ, context={'request': request}).data
         return Response(
             {
@@ -285,9 +287,36 @@ class OccurrenceRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView)
             if erros:
                 raise ValidationError({'status': 'Para marcar como Resolvida é preciso o parecer e a foto da resolução.', **erros})
 
-        updated         = serializer.save()
+        devolvida = (
+            occurrence.triagem == 'triada' and occurrence.status in ('open', 'in_progress')
+            and any(c in serializer.validated_data and not serializer.validated_data[c]
+                    for c in ('importance_color', 'prazo_definido', 'category'))
+        )
+        with transaction.atomic():
+            updated = serializer.save()
+            if devolvida:
+                updated.triagem = 'nova'
+                updated.triagem_por = None
+                updated.triagem_em = None
+                updated.triagem_obs = ''
+                updated.status = 'open'
+                updated.gestor_responsavel = None
+                updated.equipe_responsavel = None
+                updated.estimated_time = None
+                updated.save()
+                texto = 'Devolvida para Novos: campos obrigatórios da triagem foram limpos. Aguarda nova aprovação manual.'
+                OccurrenceHistory.objects.create(
+                    occurrence=updated, user=user, previous_status=previous_status,
+                    new_status=updated.status, change_type='edit', observation=texto)
+                register_log(self.request, 'update', 'Occurrence', updated.pk,
+                             {'triagem': 'nova', 'detalhe': texto})
 
         update_fields = ['priority']
+        for campo in ('gestor_responsavel', 'equipe_responsavel'):
+            pessoa = getattr(updated, campo)
+            if pessoa and not _da_area(pessoa, updated):
+                setattr(updated, campo, None)
+                update_fields.append(campo)
         updated.priority = calculate_priority(updated)
         if updated.status == 'resolved' and not updated.resolved_at:
             updated.resolved_at = timezone.now()
@@ -382,6 +411,11 @@ class OccurrenceTriagemView(APIView):
             occ.category = dados['category']
         if 'subcategory' in dados:
             occ.subcategory = dados['subcategory']
+        if occ.category != antes_setor:
+            occ.gestor_responsavel = None
+            occ.equipe_responsavel = None
+        if 'urgency_level' in dados:
+            occ.urgency_level = dados['urgency_level']
         self._marcar(occ, request.user, 'triada')
         if is_gestor(request.user) and not occ.gestor_responsavel_id and occ.category_id == request.user.setor_id:
             occ.gestor_responsavel = request.user
@@ -416,7 +450,28 @@ class OccurrenceTriagemView(APIView):
                      {'triagem': 'rejeitada', 'previous': anterior, 'new': 'closed', 'motivo': motivo})
 
 
-def _avisar_gestores_nova(occ):
+class OccurrenceSugestaoTriagemView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if not (_is_admin(request.user) or is_gestor(request.user)):
+            raise PermissionDenied('Só o administrador e o gestor público fazem a triagem.')
+        try:
+            occ = visible_occurrences(request.user).get(pk=pk)
+        except Occurrence.DoesNotExist:
+            return Response({'detail': 'Ocorrência não encontrada.'}, status=404)
+        if not preencher_sugestao(occ.pk):
+            return Response({'detail': 'A ocorrência precisa estar nova, aberta e com um departamento identificável e ativo.'}, status=400)
+        occ.refresh_from_db()
+        return Response(get_serializer_class(request.user)(occ, context={'request': request}).data)
+
+
+def _processar_nova_ocorrencia(occ):
+    try:
+        preencher_sugestao(occ.pk)
+    except Exception:
+        logging.getLogger(__name__).exception('Não foi possível preencher a sugestão de triagem da ocorrência %s', occ.pk)
+    occ.refresh_from_db()
     eventos.publicar(OCORRENCIA_CRIADA, occ, por=occ.user)
 
 
@@ -639,7 +694,7 @@ def create_anonymous_occurrence(request):
             except Exception as e:
                 print(f"Erro ao salvar imagem anônima: {e}")
 
-        _avisar_gestores_nova(occ)
+        _processar_nova_ocorrencia(occ)
         res_data = AnonOccurrenceSerializer(occ).data
         return Response(
             {

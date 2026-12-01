@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path('', views.OccurrenceCreateListView.as_view(), name='occurrence-create-list'),
     path('<int:pk>/', views.OccurrenceRetrieveUpdateDestroyView.as_view(), name='occurrence-detail'),
+    path('<int:pk>/sugestao-triagem/', views.OccurrenceSugestaoTriagemView.as_view(), name='occurrence-sugestao-triagem'),
     path('<int:pk>/triagem/', views.OccurrenceTriagemView.as_view(), name='occurrence-triagem'),
     path('<int:pk>/designar/', views.OccurrenceDesignarView.as_view(), name='occurrence-designar'),
     path('<int:pk>/candidatos/', views.designacao_candidatos, name='occurrence-candidatos'),
