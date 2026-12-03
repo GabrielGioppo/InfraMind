@@ -144,21 +144,24 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ──────────────────────────────────────────────────────────────
-# E-mail (UC-14 e recuperação de senha). Sem EMAIL_HOST no .env o envio é
-# apenas simulado no console (ver notifications/factory.py).
+# E-mail (UC-14 e recuperação de senha).
+# - Senha de app do Google costuma ser copiada com espaços: removemos.
+# - Com EMAIL_HOST_USER e sem EMAIL_HOST, assume o Gmail.
+# - Sem nenhum dos dois, o envio é só simulado no console (ver notifications/factory.py).
 # ──────────────────────────────────────────────────────────────
-EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').replace(' ', '')
+EMAIL_HOST = os.getenv('EMAIL_HOST', '').strip() or ('smtp.gmail.com' if EMAIL_HOST_USER else '')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_TIMEOUT = 10  # segundos; evita travar a rotina se o servidor não responder
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER or 'no-reply@inframind.com'
 
-# Página que recebe o link de redefinição de senha enviado por e-mail.
 # Padrão Strategy: regra de prioridade das ocorrências (padrao | por_prazo | urgencia_ia). Ver occurrences/priority.py
 PRIORITY_STRATEGY = os.getenv('PRIORITY_STRATEGY', 'padrao')
 
+# Página que recebe o link de redefinição de senha enviado por e-mail.
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://127.0.0.1:5500/frontend/index.html')
 
 # O link de redefinição de senha vale por 1 hora.
