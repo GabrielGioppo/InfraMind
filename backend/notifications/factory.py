@@ -99,15 +99,13 @@ class EmailNotifFactory(NotificacaoFactory):
         if not destinatario:
             raise ValueError('Usuário sem e-mail cadastrado.')
 
-        # Ambiente acadêmico sem SMTP configurado: 'localhost' é o default do
-        # próprio Django quando EMAIL_HOST não foi definido em settings.py,
-        # então tentar enviar de verdade só derrubaria a notificação em
-        # 'falha' por falta de infraestrutura, não por erro de lógica. Loga
-        # em vez disso; quando um SMTP real for configurado (settings com
-        # EMAIL_HOST != 'localhost'), o envio passa a ser de verdade.
-        email_host = getattr(settings, 'EMAIL_HOST', 'localhost')
+        # Sem EMAIL_HOST configurado (.env), apenas simula o envio no console.
+        # Com EMAIL_HOST (ou EMAIL_HOST_USER), o e-mail vai de verdade, para o
+        # e-mail cadastrado do usuário.
+        email_host = getattr(settings, 'EMAIL_HOST', '')
         if not email_host or email_host == 'localhost':
-            print(f'[EmailNotifFactory] (simulado) Para: {destinatario} | Assunto: {notificacao.titulo}\n{notificacao.mensagem}')
+            print(f'[EmailNotifFactory] E-mail NÃO enviado (EMAIL_HOST não configurado no .env). '
+                  f'Para: {destinatario} | Assunto: {notificacao.titulo}\n{notificacao.mensagem}')
             return
 
         send_mail(

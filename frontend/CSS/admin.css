@@ -427,3 +427,26 @@ input[type="date"] { color-scheme: dark; }
 .imp-edit .imp-btn:hover { transform:scale(1.1); }
 .imp-edit .imp-btn.selected { transform:scale(1.2); }
 .imp-label { font-size:13px; color:var(--text2); margin-left:4px; }
+
+/* Departamento vinculado à categoria da ocorrência. */
+.tri-card-departamento { border-left: 3px solid var(--departamento-cor); }
+.tri-departamento {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--departamento-cor) 30%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--departamento-cor) 9%, var(--bg2));
+}
+.tri-departamento-icone {
+    display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px;
+    border-radius: 10px; color: var(--departamento-cor);
+    background: color-mix(in srgb, var(--departamento-cor) 14%, transparent);
+}
+.tri-departamento-icone svg { width: 24px; height: 24px; fill: none; }
+.tri-departamento-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tri-departamento-label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); }
+.tri-departamento-texto strong { color: var(--departamento-cor); font-size: 14px; overflow-wrap: anywhere; }
+.tri-departamento-detalhe { font-size: 11px; line-height: 1.4; color: var(--text2); }
+
+.tri-ai-summary { display:flex; flex-direction:column; gap:5px; padding:10px 12px; border-radius:8px; background:rgba(74,222,128,.08); border:1px solid rgba(74,222,128,.25); }
+.tri-ai-summary strong { font-size:12px; color:#4ade80; }
+.tri-ai-summary span { font-size:11px; line-height:1.5; color:var(--text2); }

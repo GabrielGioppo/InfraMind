@@ -2,15 +2,19 @@
   <html lang="pt-BR">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1117">
     <link rel="icon" type="image/x-icon" href="Images/favicon.jpeg">
     <title>InfraMind — Gestão Urbana Inteligente</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/landing.css">
     <script src="JavaScript/cadastro.js" defer></script>
     <link rel="stylesheet" href="CSS/drawer.css">
+  <link rel="stylesheet" href="CSS/transcricao.css">
     <script src="JavaScript/drawer.js" defer></script>
+    <script src="JavaScript/transcricao.js" defer></script>
     <script src="JavaScript/landing.js" defer></script>
+    <script src="JavaScript/landing-ui.js" defer></script>
   </head>
   <body>
 
@@ -24,6 +28,7 @@
     </div>
     <ul class="navbar-links">
       <li><a href="#como-funciona">Como Funciona</a></li>
+      <li><a href="#problemas">O que registrar</a></li>
       <li><a href="#funcionalidades">Funcionalidades</a></li>
       <li><a href="#objetivo">Objetivo</a></li>
       <li><a href="como-funciona.html">Como Registrar</a></li>
@@ -35,41 +40,113 @@
         <span class="lbl-full">Registrar Ocorrência</span><span class="lbl-short">Registrar</span>
       </button>
     </div>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+  <div class="nav-menu" id="nav-menu">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#problemas">O que registrar</a>
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="como-funciona.html">Como registrar</a>
+    <a href="#" onclick="document.getElementById('nav-toggle').click();openAuthModal('login');return false;">Fazer login</a>
+  </div>
 
   <!-- ═══════════════════════════════════════
       HERO
   ═══════════════════════════════════════ -->
-  <section class="hero">
+  <section class="hero hero2">
     <div class="hero-bg"></div>
     <div class="hero-grid"></div>
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="hero-badge-dot"></span>
-        Alinhado à ODS 9 — Inovação e Infraestrutura
+    <div class="hero2-inner">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          Alinhado à ODS 9 — Inovação e Infraestrutura
+        </div>
+        <h1>Problema na rua?<br>Registre e acompanhe até ser resolvido.</h1>
+        <p class="hero-sub">
+          Buraco, poste apagado, lixo acumulado: marque o local no mapa, envie
+          uma foto e veja cada etapa do atendimento da prefeitura. A inteligência
+          artificial ajuda a priorizar o que é mais urgente.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-success btn-xl" onclick="openOccModal()">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Registrar uma Ocorrência
+          </button>
+          <button class="btn btn-ghost btn-xl" id="hero-login-btn" onclick="openAuthModal('login')">
+            Fazer Login
+          </button>
+        </div>
+        <p class="hero-note">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Sem login para registrar ocorrências — comece agora mesmo
+        </p>
       </div>
-      <h1>
-        Infraestrutura urbana<br>
-        <span class="accent">inteligente e colaborativa</span>
-      </h1>
-      <p class="hero-sub">
-        Registre problemas urbanos como buracos, falhas na iluminação e
-        acúmulo de resíduos. Administradores acompanham, priorizam e
-        resolvem em tempo real — com análise por Inteligência Artificial.
-      </p>
-      <div class="hero-actions">
-        <button class="btn btn-success btn-xl" onclick="openOccModal()">
-          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-          Registrar uma Ocorrência
-        </button>
-        <button class="btn btn-ghost btn-xl" id="hero-login-btn" onclick="openAuthModal('login')">
-          Fazer Login
-        </button>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-map" viewBox="0 0 520 560" xmlns="http://www.w3.org/2000/svg" role="img">
+          <defs>
+            <linearGradient id="mapbg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1b2433"/><stop offset="1" stop-color="#141b27"/>
+            </linearGradient>
+            <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#f85149" stop-opacity=".45"/><stop offset="1" stop-color="#f85149" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="520" height="560" rx="24" fill="url(#mapbg)"/>
+          <!-- parques e rio -->
+          <path d="M-10 410 C90 380 150 440 250 420 S430 380 530 410 L530 470 C430 440 340 490 250 480 S90 440 -10 470Z" fill="#1d3a5c" opacity=".7"/>
+          <rect x="300" y="60" width="150" height="110" rx="14" fill="#1a3628" opacity=".8"/>
+          <rect x="40" y="250" width="110" height="80" rx="14" fill="#1a3628" opacity=".8"/>
+          <!-- ruas -->
+          <g stroke="#2d3748" stroke-width="14" stroke-linecap="round" fill="none">
+            <path d="M-10 120 H530"/><path d="M-10 250 H530"/><path d="M-10 340 H530"/>
+            <path d="M120 -10 V570"/><path d="M270 -10 V570"/><path d="M420 -10 V570"/>
+          </g>
+          <g stroke="#3b4658" stroke-width="2" stroke-dasharray="10 12" fill="none">
+            <path d="M-10 120 H530"/><path d="M-10 250 H530"/><path d="M-10 340 H530"/>
+            <path d="M120 -10 V570"/><path d="M270 -10 V570"/><path d="M420 -10 V570"/>
+          </g>
+          <!-- quarteirões -->
+          <g fill="#202a3a">
+            <rect x="140" y="140" width="110" height="90" rx="8"/><rect x="290" y="270" width="110" height="50" rx="8"/>
+            <rect x="140" y="270" width="110" height="50" rx="8"/><rect x="440" y="140" width="60" height="90" rx="8"/>
+            <rect x="20" y="140" width="80" height="90" rx="8"/><rect x="20" y="360" width="80" height="30" rx="8"/>
+          </g>
+          <!-- pins -->
+          <circle cx="270" cy="250" r="64" fill="url(#glow)"><animate attributeName="r" values="44;70;44" dur="2.8s" repeatCount="indefinite"/></circle>
+          <g>
+            <path d="M270 250 c-14-18-22-30-22-42a22 22 0 1 1 44 0c0 12-8 24-22 42z" fill="#f85149"/>
+            <circle cx="270" cy="208" r="8" fill="#fff"/>
+          </g>
+          <g transform="translate(270 340)">
+            <path d="M0 0 c-10-13-16-21-16-30a16 16 0 1 1 32 0c0 9-6 17-16 30z" fill="#d29922"/><circle cx="0" cy="-30" r="5.5" fill="#fff"/>
+          </g>
+          <g transform="translate(420 340)">
+            <path d="M0 0 c-10-13-16-21-16-30a16 16 0 1 1 32 0c0 9-6 17-16 30z" fill="#3fb950"/><circle cx="0" cy="-30" r="5.5" fill="#fff"/>
+          </g>
+          <g transform="translate(420 120)">
+            <path d="M0 0 c-10-13-16-21-16-30a16 16 0 1 1 32 0c0 9-6 17-16 30z" fill="#2f81f7"/><circle cx="0" cy="-30" r="5.5" fill="#fff"/>
+          </g>
+          <g transform="translate(120 340)">
+            <path d="M0 0 c-10-13-16-21-16-30a16 16 0 1 1 32 0c0 9-6 17-16 30z" fill="#a371f7"/><circle cx="0" cy="-30" r="5.5" fill="#fff"/>
+          </g>
+        </svg>
+
+        <div class="float-card fc-1">
+          <div class="fc-top"><span class="chip chip-red">Urgência alta</span><span class="fc-id">IA · 82/100</span></div>
+          <strong>Buraco na Rua Dois</strong>
+          <span class="fc-sub">Em análise · 6 moradores confirmaram</span>
+        </div>
+        <div class="float-card fc-2">
+          <div class="fc-top"><span class="chip chip-green">Resolvida</span><span class="fc-stars">★★★★★</span></div>
+          <strong>Ponto de ônibus</strong>
+          <span class="fc-sub">Concluída com foto do serviço</span>
+        </div>
       </div>
-      <p class="hero-note">
-        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-        Sem login para registrar ocorrências — comece agora mesmo
-      </p>
     </div>
   </section>
 
@@ -158,6 +235,127 @@
             O administrador acompanha pelo painel, define prioridades, atualiza
             o status e registra o histórico completo com rastreabilidade total.
           </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+      CATEGORIAS (imagens)
+  ═══════════════════════════════════════ -->
+  <section class="section" id="problemas">
+    <div class="section-inner">
+      <h2 class="section-title">O que você pode registrar</h2>
+      <p class="section-sub">
+        Cada ocorrência vai direto para a secretaria responsável, identificada por cor e ícone no painel do gestor.
+      </p>
+      <div class="cat-grid">
+
+        <article class="cat-card">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Rua com buraco no asfalto e cone de sinalização">
+            <rect width="400" height="240" fill="#16202e"/>
+            <rect y="0" width="400" height="90" fill="#223049"/>
+            <path d="M0 90 H400 V240 H0Z" fill="#2b3340"/>
+            <path d="M0 130 H400" stroke="#3b4658" stroke-width="3" stroke-dasharray="26 18"/>
+            <ellipse cx="205" cy="178" rx="72" ry="24" fill="#10141b"/>
+            <ellipse cx="205" cy="172" rx="60" ry="17" fill="#1a1f29"/>
+            <path d="M150 168 q55 -22 110 0" stroke="#3b4658" stroke-width="3" fill="none"/>
+            <path d="M300 205 l18 -52 l18 52z" fill="#f0883e"/>
+            <path d="M306 190 h24 M310 176 h16" stroke="#fff" stroke-width="4"/>
+            <rect x="292" y="205" width="52" height="7" rx="3" fill="#8a4b1c"/>
+            <rect x="40" y="40" width="60" height="50" fill="#2d3a52"/><rect x="110" y="20" width="44" height="70" fill="#34445f"/>
+            <rect x="290" y="30" width="70" height="60" fill="#2d3a52"/>
+          </svg>
+          <div class="cat-body"><h3>Pavimentação</h3><p>Buracos, asfalto cedendo, calçadas quebradas.</p></div>
+        </article>
+
+        <article class="cat-card">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Poste de iluminação apagado à noite">
+            <rect width="400" height="240" fill="#0f1623"/>
+            <g fill="#fff" opacity=".6"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="60" r="1.5"/><circle cx="330" cy="40" r="2"/><circle cx="250" cy="20" r="1.5"/><circle cx="370" cy="90" r="1.5"/><circle cx="70" cy="100" r="1.5"/></g>
+            <circle cx="320" cy="55" r="16" fill="#e6edf3" opacity=".85"/>
+            <rect y="190" width="400" height="50" fill="#1b212c"/>
+            <rect x="196" y="70" width="8" height="125" fill="#475467"/>
+            <path d="M200 74 q40 -10 62 6" stroke="#475467" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <rect x="248" y="76" width="30" height="12" rx="5" fill="#2b3340" stroke="#475467" stroke-width="2"/>
+            <path d="M252 92 l-14 60 h56 l-14 -60z" fill="#d29922" opacity=".08"/>
+            <path d="M70 190 v-40 h30 v40z M280 190 v-55 h40 v55z" fill="#171d28"/>
+          </svg>
+          <div class="cat-body"><h3>Iluminação pública</h3><p>Postes apagados, lâmpadas queimadas, fiação exposta.</p></div>
+        </article>
+
+        <article class="cat-card">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Lixeiras e sacos de lixo acumulados na calçada">
+            <rect width="400" height="240" fill="#18222e"/>
+            <rect y="170" width="400" height="70" fill="#2b3340"/>
+            <rect y="165" width="400" height="8" fill="#3b4658"/>
+            <rect x="60" y="95" width="70" height="75" rx="6" fill="#2a7d46"/><rect x="54" y="85" width="82" height="14" rx="5" fill="#34a05a"/>
+            <rect x="150" y="95" width="70" height="75" rx="6" fill="#2f6fbd"/><rect x="144" y="85" width="82" height="14" rx="5" fill="#3d86e0"/>
+            <ellipse cx="270" cy="160" rx="30" ry="24" fill="#0f1319"/><path d="M262 138 q8 -14 16 0" stroke="#0f1319" stroke-width="6" fill="none"/>
+            <ellipse cx="318" cy="168" rx="26" ry="20" fill="#1a1f29"/><path d="M311 150 q7 -12 14 0" stroke="#1a1f29" stroke-width="6" fill="none"/>
+            <ellipse cx="236" cy="172" rx="18" ry="14" fill="#232a36"/>
+          </svg>
+          <div class="cat-body"><h3>Limpeza urbana</h3><p>Lixo acumulado, entulho e descarte irregular.</p></div>
+        </article>
+
+        <article class="cat-card">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Vazamento de água em tubulação">
+            <rect width="400" height="240" fill="#14202e"/>
+            <rect y="150" width="400" height="90" fill="#2a2420"/>
+            <rect y="140" width="400" height="14" fill="#2b3340"/>
+            <rect x="0" y="176" width="400" height="26" fill="#3a4a5e"/><rect x="0" y="176" width="400" height="6" fill="#51657e"/>
+            <rect x="170" y="170" width="46" height="38" rx="4" fill="#51657e"/>
+            <path d="M193 208 q-10 20 -4 34 M193 208 q12 18 6 34" stroke="#2f81f7" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="193" cy="226" rx="70" ry="9" fill="#2f81f7" opacity=".4"/>
+            <g fill="#2f81f7"><circle cx="186" cy="214" r="3"/><circle cx="204" cy="220" r="3"/></g>
+          </svg>
+          <div class="cat-body"><h3>Saneamento</h3><p>Vazamentos, esgoto a céu aberto, bueiros entupidos.</p></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+      MOBILE (mockup de celular)
+  ═══════════════════════════════════════ -->
+  <section class="section how-bg phone-section" id="celular">
+    <div class="section-inner phone-inner">
+      <div class="phone-copy">
+        <h2 class="section-title">Do celular, na hora<br>em que você vê o problema</h2>
+        <p class="section-sub" style="margin-bottom:28px">
+          O site funciona direto no navegador do celular, sem instalar nada.
+          Use o GPS, tire a foto e, se preferir, grave um áudio — a IA transcreve para você.
+        </p>
+        <ul class="phone-list">
+          <li><span class="pl-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><div><strong>Localização por GPS</strong><span>Ou toque no mapa para marcar o ponto exato.</span></div></li>
+          <li><span class="pl-icon"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg></span><div><strong>Descreva falando</strong><span>Grave um áudio de até 60 segundos.</span></div></li>
+          <li><span class="pl-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span><div><strong>Acompanhe o andamento</strong><span>Receba o status de cada etapa até a conclusão.</span></div></li>
+        </ul>
+        <button class="btn btn-success btn-lg" onclick="openOccModal()">Registrar agora pelo celular</button>
+      </div>
+
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="ph-bar"><span class="logo-mark" style="width:22px;height:22px;font-size:10px;border-radius:6px">IM</span> Nova ocorrência</div>
+            <div class="ph-photo">
+              <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+                <rect width="300" height="150" fill="#2b3340"/>
+                <rect width="300" height="55" fill="#223049"/>
+                <path d="M0 95 H300" stroke="#3b4658" stroke-width="3" stroke-dasharray="20 14"/>
+                <ellipse cx="150" cy="112" rx="58" ry="20" fill="#10141b"/>
+                <ellipse cx="150" cy="107" rx="48" ry="14" fill="#1a1f29"/>
+                <path d="M222 135 l14 -40 l14 40z" fill="#f0883e"/>
+              </svg>
+              <span class="ph-photo-tag">1 foto</span>
+            </div>
+            <div class="ph-field"><small>Local</small><span><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg> Rua Dois, 25 — Centro</span></div>
+            <div class="ph-field"><small>Categoria sugerida pela IA</small><span class="chip chip-yellow">Pavimentação</span></div>
+            <div class="ph-field"><small>Descrição gerada</small><span class="ph-text">Buraco grande no asfalto, com risco para motos e carros.</span></div>
+            <div class="ph-btn">Registrar</div>
+          </div>
         </div>
       </div>
     </div>
@@ -283,7 +481,7 @@
         </div>
         <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
           <p style="font-size:.78rem;color:var(--muted);text-align:center;font-family:var(--mono);">
-            Projeto Interdisciplinar III — SI · FHO 2026
+            Projeto Interdisciplinar IV — SI · FHO 2026
           </p>
         </div>
       </div>
@@ -518,6 +716,16 @@
         <input type="hidden" id="occ-lat">
         <input type="hidden" id="occ-lng">
 
+        <div class="field" style="margin-bottom:16px">
+          <label for="occ-desc">Descrição da ocorrência</label>
+          <textarea id="occ-desc" rows="3" placeholder="Descreva o problema: tamanho, risco, quanto tempo está assim..."></textarea>
+          <div id="occ-desc-audio" data-transcricao="occ-desc" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" data-gravar>Gravar áudio</button>
+            <label for="occ-desc-arquivo">Ou anexe um áudio de até 60 segundos</label>
+            <input id="occ-desc-arquivo" type="file" accept="audio/*,.webm,.ogg,.m4a">
+            <div class="field-hint" role="status"></div>
+          </div>
+        </div>
         <!-- ── Informações extras (expansível) ── -->
         <details class="occ-extras" id="occ-extras">
           <summary class="occ-extras-toggle">
@@ -530,10 +738,6 @@
               <label>Título personalizado</label>
               <input type="text" id="occ-title" placeholder="Ex: Buraco na Av. Principal, esquina com Rua 7">
               <div class="field-hint">Se deixar em branco, um título será gerado automaticamente.</div>
-            </div>
-            <div class="field" style="margin-bottom:0">
-              <label>Descrição detalhada</label>
-              <textarea id="occ-desc" rows="3" placeholder="Descreva o problema: tamanho, risco, quanto tempo está assim..."></textarea>
             </div>
             <div class="field" style="margin-bottom:0;margin-top:12px;">
               <label>Foto do problema</label>
@@ -620,6 +824,14 @@
     </div>
   </div>
 </div>
+
+  <!-- Barra de ação fixa (só no celular) -->
+  <div class="mobile-cta" id="mobile-cta">
+    <button class="btn btn-success" onclick="openOccModal()">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Registrar ocorrência
+    </button>
+  </div>
 
   <!-- Toast container -->
   <div id="toast-root"></div>

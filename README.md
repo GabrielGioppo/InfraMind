@@ -408,7 +408,22 @@ As categorias agora são **setores** (ex.: Saneamento básico, Iluminação púb
 
 ## Triagem de ocorrências
 
-Toda ocorrência nasce com `triagem = nova`. A triagem é a etapa de entrada e convive com o `status` (que continua acompanhando a execução do atendimento).
+Toda ocorrência nova fica em **Novos** (`triagem = nova`) até a aprovação manual de um administrador ou gestor do setor/cidade. A IA apenas preenche departamento (a categoria define o setor), urgência, importância e prazo, com um resumo para revisão do gestor. Nunca aprova, rejeita, atribui equipe ou inicia atendimento. Na falta de categoria, tenta identificar um departamento ativo pelo conteúdo; sem evidência suficiente, deixa para revisão manual.
+
+A classificação usa Gemini com regras locais quando indisponível. A origem fica no resumo e no histórico. A política inicial de sugestão é:
+
+| Urgência | Importância | Prazo a partir da sugestão |
+|---|---|---|
+| Crítica | Vermelha | 6 horas |
+| Alta | Vermelha | 24 horas |
+| Média | Amarela | 3 dias |
+| Baixa | Verde | 7 dias |
+
+Importância já preenchida e prazo futuro são preservados ao solicitar nova sugestão. Use **Preencher com IA** no cartão ou **Preencher pendentes com IA** para registros anteriores. API: `POST /api/v1/occurrences/<id>/sugestao-triagem/` (admin ou gestor da área). A sugestão mantém `triagem_em` e `triagem_por` vazios; apenas **Aprovar triagem** confirma a decisão humana. Prazo vencido precisa ser atualizado antes da aprovação.
+
+Ao limpar importância, prazo ou setor de uma ocorrência aprovada ainda aberta/em andamento, ela volta para **Novos**, sem aprovador e sem designações de atendimento. Nenhuma nova sugestão é aplicada nessa limpeza. O histórico anterior é preservado.
+
+Gestores e equipes veem apenas o setor e a cidade/UF do cadastro; ser autor de outra ocorrência não concede acesso à gestão dela. Notificações e candidatos à designação usam o mesmo recorte. Trocar o setor remove designações incompatíveis.
 
 - Na aba **Triagem** do painel há duas colunas: **Novos** (à esquerda) e **Já passaram da triagem** (à direita).
 - Em cada cartão de "Novos" o gestor define a **importância**, o **prazo** (data e, se quiser, hora) e confirma o **setor responsável**. Trocar o setor encaminha a ocorrência ao departamento certo (e a limpa da lista do gestor atual). Em seguida **aprova** ou **rejeita** informando o motivo (conteúdo falso, duplicada, fora do escopo). Rejeitar encerra a ocorrência (`status = closed`).
@@ -434,7 +449,7 @@ API: `POST /api/v1/occurrences/<id>/designar/` com `{"equipe": 7, "gestor": 3}` 
 | Perfil | Vê | Pode fazer |
 |--------|----|------------|
 | Cidadão | Ocorrências da cidade onde mora e as que registrou | Registrar, validar, comentar |
-| Gestor Público | Ocorrências do **setor** e da **cidade** dele (mais as que registrou) | Fazer a triagem; definir importância, prazo e status; enviar atualização ao cidadão. Não exclui |
+| Gestor Público | Ocorrências do **setor** e da **cidade** dele  | Fazer a triagem; definir importância, prazo e status; enviar atualização ao cidadão. Não exclui |
 | Equipe Técnica | Ocorrências do setor e da cidade dela que já foram aprovadas na triagem | Atualizar só o **status** do atendimento. Não exclui |
 | Administrador | Tudo | Tudo, incluindo usuários, logs, suporte e setores |
 
@@ -744,3 +759,27 @@ O campo `importance_color` é definido **exclusivamente pelo administrador** ap�
 ## Licença
 
 Projeto acadêmico desenvolvido para o Projeto Interdisciplinar IV — Sistemas de Informação — FHO 2026.
+
+### Transcrição de áudio nas ocorrências
+
+Na landing page, clique em **Registrar uma Ocorrência**. A descrição e os
+controles de áudio ficam visíveis também para visitantes sem conta. Grave pelo
+microfone ou anexe um áudio de até 60 segundos e 10 MB. Revise o texto antes de
+enviar a ocorrência anônima. No painel do cidadão, os controles também aparecem
+junto à descrição em **Adicionar informações extras**.
+O microfone funciona em localhost ou HTTPS. Use **Cancelar áudio** para interromper
+a gravação ou descartar a resposta de uma transcrição em andamento. Cancelar a
+requisição no navegador não interrompe uma inferência que já começou no servidor.
+A API aceita até 10 pedidos por hora por IP e processa um áudio por vez por processo.
+Durante a gravação ou transcrição, aguarde ou cancele antes de enviar o formulário.
+
+A API transcreve em português com Faster Whisper em CPU. O primeiro uso baixa o
+modelo multilíngue `small` (cerca de 484 MB) e pode demorar. O modelo fica em
+`backend/venv/whisper-models`. Para selecionar outro modelo, defina
+`WHISPER_MODEL` em `backend/.env`. Para preparar o modelo antes de usar a
+interface, rode, a partir da raiz do projeto:
+
+```bash
+cd backend
+venv/bin/python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'app.settings'); from transcriptions.utils import _load_model; _load_model()"
+```

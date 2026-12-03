@@ -3,9 +3,9 @@ Quem enxerga qual ocorrência.
 
 - Administrador: todas.
 - Gestor público: as ocorrências do SETOR dele na CIDADE dele (cidade + UF do cadastro),
-  inclusive as novas, que ele tria, e as que ele mesmo registrou.
+  inclusive as novas, que ele tria.
 - Equipe técnica: o mesmo recorte, mas só o que já foi aprovado na triagem.
-- Sem setor ou sem cidade definidos, gestor e equipe veem só as próprias.
+- Sem setor ou sem cidade definidos, gestor e equipe não têm fila de atendimento.
 - Cidadão: as ocorrências da cidade onde mora (cidade + UF do cadastro) e as que
   ele mesmo registrou, em qualquer cidade.
 """
@@ -25,6 +25,7 @@ def visible_occurrences(user, queryset=None):
     cidade = chave_cidade(user.cidade)
     uf = (user.uf or '').strip().upper()
     if is_municipal(user):
+        filtro = Q(pk__in=[])
         if user.setor_id and cidade and uf:
             area = Q(category_id=user.setor_id, city_key=cidade, state=uf)
             if user.user_type == 'equipe_tecnica':
