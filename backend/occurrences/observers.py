@@ -1,3 +1,4 @@
+"""Observadores dos eventos da ocorrência (padrão Observer — ver `events.py`)."""
 from occurrences.events import (
     FEEDBACK_REGISTRADO, OCORRENCIA_ATUALIZADA, OCORRENCIA_CRIADA, OCORRENCIA_DESIGNADA, OCORRENCIA_TRIADA,
     STATUS_ALTERADO, TRIAGEM_REJEITADA, Observer, eventos,
@@ -6,6 +7,7 @@ from users.perfis import is_admin
 
 
 class NotificacaoObserver(Observer):
+    """Traduz cada evento no aviso do sino correspondente (notifications/services.py)."""
 
     def atualizar(self, evento):
         from notifications import services
